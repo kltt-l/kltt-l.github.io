@@ -200,3 +200,13 @@ time { white-space:nowrap; font-size:15px; color:var(--muted); }
 .profile-links a { display:inline-flex; align-items:center; justify-content:center; width:36px; height:36px; color:var(--muted); }
 .profile-links a:hover { color:var(--link); }
 .profile-links svg { width:24px; height:24px; }
+
+.avatar-interaction { position:relative; display:block; width:180px; height:180px; margin:0; padding:0; border:0; border-radius:50%; background:transparent; color:inherit; cursor:default; -webkit-tap-highlight-color:transparent; touch-action:manipulation; }
+.avatar-interaction .avatar,.avatar-canvas { width:100%; height:100%; object-fit:contain; pointer-events:none; user-select:none; }
+.avatar-canvas { display:none; }
+.avatar-interaction.animation-ready .avatar { display:none; }
+.avatar-interaction.animation-ready .avatar-canvas { display:block; }
+.avatar-interaction.is-hovered { cursor:pointer; }
+.avatar-interaction:focus-visible { outline:2px solid var(--link); outline-offset:4px; }
+@media(max-width:680px) { .avatar-interaction { width:80px; height:80px; } }
+@media(hover:none) { .avatar-interaction { cursor:pointer; } }

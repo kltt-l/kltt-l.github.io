@@ -18,7 +18,7 @@
                 ? savedTheme : 'light';
         } catch { document.documentElement.dataset.theme = 'light'; }
     </script>
-    <link rel="stylesheet" href="style.css?v=20261021-social-icons">
+    <link rel="stylesheet" href="style.css?v=20261130-avatar">
 </head>
 <body>
     <div class="appearance-controls" aria-label="语言与外观 / Language and appearance">
@@ -49,7 +49,12 @@
         <button class="expand-btn" aria-label="展开笔记目录" data-en="Contents ☰">目录 ☰</button>
         <main class="main-content" id="main-content">
             <section id="home" class="page-section profile-header">
-                <figure class="profile-photo"><img src="images/tri-shooter.png" alt="快乐堂堂的三重豌豆射手头像" class="avatar" width="180" height="180"></figure>
+                <figure class="profile-photo">
+                    <button type="button" class="avatar-interaction" id="avatar-interaction" aria-label="三线射手：点击伸懒腰">
+                        <img src="images/threepeater/idle-first.png" alt="三线射手" class="avatar" width="230" height="224" draggable="false">
+                        <canvas class="avatar-canvas" width="230" height="224" aria-hidden="true"></canvas>
+                    </button>
+                </figure>
                 <div class="profile-copy">
                     <h1 class="profile-name" data-en="Ruiqin Li &lt;span class=&quot;name-secondary&quot;&gt;李睿钦&lt;/span&gt;">李睿钦</h1>
                     <p data-en="I’m Ruiqin Li, an undergraduate in Intelligence Science and Technology at Peking University and a research intern at Galbot. My research interests lie in embodied AI and robot learning, with a focus on dexterous manipulation, world-action models, and sim-to-real transfer.">我是李睿钦，北京大学智能科学与技术专业本科生，目前在银河通用（Galbot）进行科研实习。我的研究兴趣是具身智能与机器人学习，尤其关注灵巧操作、世界动作模型，以及仿真到真机的迁移。</p>
@@ -110,6 +115,7 @@
         </main>
     </div>
     <script src="preferences.js?v=20261021-default-en-light"></script>
+    <script src="avatar.js?v=20261130" defer></script>
     <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
     <script>
         const MOTTOES = [
