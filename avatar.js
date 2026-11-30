@@ -10,7 +10,9 @@
     let visible = true;
     let ready = false;
     let manifest;
-    let atlas;
+    const atlases = {};
+    let stretchPromise = null;
+    let pendingStretch = 0;
     let mode = 'still';
     let frame = 0;
     let elapsed = 0;
@@ -31,8 +33,8 @@
         return x * x + y * y <= 1;
     }
     function draw() {
-        const clip = manifest.clips[mode === 'stretch' ? 'stretch' : 'idle'];
-        const index = clip.offset + frame;
+        const atlas = atlases[mode === 'stretch' ? 'stretch' : 'idle'];
+        const index = frame;
         const { width, height, columns } = manifest;
         context.clearRect(0, 0, width, height);
         context.drawImage(atlas, (index % columns) * width, Math.floor(index / columns) * height,
@@ -44,6 +46,7 @@
         }
     }
     function setMode(next) {
+        pendingStretch += 1;
         if (animationId !== null) cancelAnimationFrame(animationId);
         animationId = null;
         mode = next;
@@ -97,10 +100,16 @@
         if (event.pointerType !== 'mouse') touchMode = true;
     });
     button.addEventListener('click', event => {
-        if (!ready) return;
         // A keyboard-activated click has no pointer coordinates.
         if (event.detail !== 0 && !inCircle(event)) return;
-        setMode('stretch');
+        if (ready && atlases.stretch) {
+            setMode('stretch');
+            return;
+        }
+        const request = ++pendingStretch;
+        initialization.then(loadStretch).then(() => {
+            if (request === pendingStretch) setMode('stretch');
+        }).catch(() => { /* Keep the first frame or idle loop if the download fails. */ });
     });
     window.addEventListener('blur', () => {
         if (!touchMode) {
@@ -131,20 +140,42 @@
     });
     observer.observe(button);
 
+    function loadImage(source, priority) {
+        const image = new Image();
+        image.fetchPriority = priority;
+        image.src = source;
+        return image.decode().then(() => image);
+    }
+    function loadStretch() {
+        if (!stretchPromise) {
+            stretchPromise = loadImage('images/threepeater/stretch.webp', 'low')
+                .then(image => { atlases.stretch = image; })
+                .catch(error => { stretchPromise = null; throw error; });
+        }
+        return stretchPromise;
+    }
     async function init() {
-        const response = await fetch('images/threepeater/animation.json');
-        if (!response.ok) throw new Error('Animation metadata unavailable');
-        manifest = await response.json();
-        atlas = new Image();
-        atlas.src = 'images/threepeater/frames.webp';
-        await atlas.decode();
+        const [metadata, idle] = await Promise.all([
+            fetch('images/threepeater/animation.json?v=2').then(response => {
+                if (!response.ok) throw new Error('Animation metadata unavailable');
+                return response.json();
+            }),
+            loadImage('images/threepeater/idle.webp', 'high'),
+        ]);
+        manifest = metadata;
+        atlases.idle = idle;
         canvas.width = manifest.width;
         canvas.height = manifest.height;
         ready = true;
         button.classList.add('animation-ready');
+        // Do not invalidate a click queued while the idle image was loading.
+        const queuedRequest = pendingStretch;
         settle();
+        pendingStretch = queuedRequest;
+        loadStretch().catch(() => {});
     }
-    init().catch(() => {
+    const initialization = init();
+    initialization.catch(() => {
         // Keep the idle first frame visible if animation assets cannot load.
         button.dataset.animation = 'fallback';
     });
